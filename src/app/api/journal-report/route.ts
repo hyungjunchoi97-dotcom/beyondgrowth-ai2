@@ -3,6 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 
 export const runtime = "nodejs";
 
+const VERSION = "jr-2026-03-04-1520";
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -14,7 +16,7 @@ export async function OPTIONS() {
 }
 
 export async function GET() {
-  return NextResponse.json({ ok: true, method: "GET" }, { headers: cors });
+  return NextResponse.json({ ok: true, method: "GET", version: VERSION }, { headers: cors });
 }
 
 export async function POST(req: Request) {
@@ -24,7 +26,7 @@ export async function POST(req: Request) {
 
     if (!entries || !Array.isArray(entries) || entries.length < 3) {
       return NextResponse.json(
-        { reportText: "이번 달 기록이 부족해 리포트를 생성할 수 없어요. 최소 3개 이상 작성해 주세요." },
+        { reportText: "이번 달 기록이 부족해 리포트를 생성할 수 없어요. 최소 3개 이상 작성해 주세요.", version: VERSION },
         { headers: cors },
       );
     }
@@ -65,10 +67,10 @@ ${entriesTxt}
 
     const reportText = rawText || "리포트 텍스트 추출 실패";
 
-    return NextResponse.json({ reportText }, { headers: cors });
+    return NextResponse.json({ reportText, version: VERSION }, { headers: cors });
   } catch (e: any) {
     return NextResponse.json(
-      { reportText: `리포트 생성 중 오류가 발생했습니다: ${e?.message ?? ""}` },
+      { reportText: `리포트 생성 중 오류가 발생했습니다: ${e?.message ?? ""}`, version: VERSION },
       { status: 500, headers: cors },
     );
   }
